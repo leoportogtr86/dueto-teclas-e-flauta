@@ -1,4 +1,7 @@
 # Dueto · Teclas e Flauta
+
+**Site no GitHub Pages:** [Abrir Dueto](https://leoportogtr86.github.io/dueto-teclas-e-flauta/)
+
 Aplicativo estático, sem dependências de execução. Hospedagem: dist/.
 
 ## Funcionalidades
