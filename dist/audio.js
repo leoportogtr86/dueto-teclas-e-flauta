@@ -1,0 +1,6 @@
+import {freq} from './data.js';
+let ctx,master;const voices=new Set();
+export function audioReady(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.45;master.connect(ctx.destination);}if(ctx.state==='suspended')return ctx.resume();return Promise.resolve();}
+export function volume(v){if(master)master.gain.setTargetAtTime(v,ctx.currentTime,.02);}
+export async function playTone(m,timbre='flute',duration=.65){await audioReady();const now=ctx.currentTime;const gain=ctx.createGain();gain.connect(master);gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.18,now+.018);gain.gain.exponentialRampToValueAtTime(timbre==='piano'?.055:.14,now+Math.max(.05,duration*.7));gain.gain.exponentialRampToValueAtTime(.0001,now+duration+.10);const harmonics=timbre==='piano'?[1,.28,.12,.06]:[1,.09,.035];harmonics.forEach((a,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq(m)*(i+1);g.gain.value=a;o.connect(g);g.connect(gain);o.start(now);o.stop(now+duration+.12);});voices.add(gain);setTimeout(()=>{voices.delete(gain);gain.disconnect();},(duration+.2)*1000);}
+export function silence(){if(ctx)for(const g of voices){g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setTargetAtTime(.00001,ctx.currentTime,.015);}}
